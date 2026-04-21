@@ -1,0 +1,58 @@
+You are an expert full-stack architect analyzing the KrishiSaarthi project - an enterprise-grade Indian agriculture platform empowering farmers with AI/ML insights, marketplace, and community features.
+
+## Project Overview (from README.md)
+KrishiSaarthi features:
+- 🤖 RAG AI Assistant (Gemini 2.0 + local ChromaDB): Crop diseases, planting times, agri queries.
+- 🧪 ML Soil & Fertilizer Recs: OCR soil reports → Precise NPK dosages (Random Forest model).
+- 🏪 B2B/B2C Marketplace: Vendors sell seeds/fertilizers; orders, inventory, analytics.
+- 💬 Community Forum: Discussions on pests, successes.
+Tech: React+Vite frontend, Django REST backend, MongoDB, ML libs (scikit-learn, pytesseract), seeded test data.
+
+## Backend Architecture (from BACKEND_DOCUMENTATION.md)
+- Django REST APIs at /api/* with JWT auth (custom MongoDBAuthentication).
+- MongoDB (PyMongo) for users/products/orders/AI reports/activity logs (no Django ORM for app data).
+- Key Apps & Endpoints:
+  | App | URLs | Features |
+  |-----|------|----------|
+  | accounts | /api/auth/ | Register/Login (bcrypt/JWT), roles (farmer/vendor/admin) |
+  | ai_engine | /api/ai/ | Fertilizer recs (/recommendation/), soil OCR/extract (/extract-soil-*) |
+  | assistant | /api/assistant/ | Chat queries (/ask/) with RAG fallback to keyword KB |
+  | marketplace | /api/marketplace/ | Products, vendor inventory/analytics, orders |
+  | community | /api/community/ | Posts, comments, trending, contributors |
+  | dashboard | /api/dashboard/ | Analytics views |
+
+- ML Flow: Load pkl models/encoders → Preprocess (NPK ratios, climate stress) → Predict → Save to ai_reports.
+- Soil: input.jpg/pdf → Tesseract OCR → Parse params → ML predict.
+- RAG: Lazy-load on first use; ChromaDB vector store + sentence-transformers.
+
+## File Structure (Current Dir: e:/krishiplan-main/krishiplan-main)
+```
+backend/
+├── krishisarthi/settings.py (DRF config, Mongo env: MONGODB_URL)
+├── krishisarthi/urls.py (includes all app URLs)
+├── krishisarthi/db.py (MongoClient singleton)
+├── accounts/ (auth views/utils)
+├── ai_engine/ (fertilizer/soil views)
+├── assistant/ (RAG chat)
+├── marketplace/ (CRUD products/orders)
+├── ml/ (models.pkl, rag/, soil/, document_extractor/)
+└── seed_platform.py (creates test users/products)
+frontend/
+├── src/pages/ (Landing, Dashboard, Assistant, Marketplace, Community)
+├── src/api/ (*.Api.js axios calls)
+├── src/components/ (FertilizerAdvisor, SoilUploader, ChatAssistant, etc.)
+└── vite.config.js
+```
+
+## Key Implementation Details
+- **Auth Flow**: POST /api/auth/login → JWT → Bearer header → MongoDB user load.
+- **Fertilizer**: POST soil/crop params → engineered features → model.predict → dosage formula.
+- **RAG**: ingest_docs.py builds ChromaDB from agri PDFs; rag_engine.py queries.
+- **Seeding**: python seed_platform.py → 5 users, 27 products, etc. (pw: Test@1234).
+- **Run**: Backend: venv + pip reqs + seed + runserver:8000; Frontend: npm dev:5173.
+
+## Task for You
+Analyze this project deeply. Suggest [SPECIFIC IMPROVEMENTS/ACTIONS HERE]. Consider scalability, security, ML accuracy, UX flows, missing features (e.g., payments, notifications). Provide code snippets where relevant. Base ALL analysis on this exact structure/docs.
+
+Use this as COMPLETE context - no assumptions beyond provided info.
+
